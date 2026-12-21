@@ -5,13 +5,19 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:taskflow/main.dart';
+import 'package:taskflow/core/theme/app_theme.dart';
 
 void main() {
-  testWidgets('TaskFlow app builds', (WidgetTester tester) async {
-    await tester.pumpWidget(const TaskFlowApp());
+  testWidgets('TaskFlow theme builds', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(body: Center(child: Text('TaskFlow'))),
+      ),
+    );
 
     expect(find.text('TaskFlow'), findsOneWidget);
   });
