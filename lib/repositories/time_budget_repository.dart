@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/constants/collection_names.dart';
+import '../core/rules/budget_rules.dart';
 import '../models/invoice_model.dart';
 import '../models/notification_model.dart';
 import '../models/time_log_model.dart';
@@ -80,7 +81,7 @@ class TimeBudgetRepository {
         .get();
     final hourlyRate =
         (userDoc.data()?['hourlyRate'] as num?)?.toDouble() ?? 0.0;
-    final calculatedCost = hours * hourlyRate;
+    final calculatedCost = BudgetRules.calculateCost(hours, hourlyRate);
     final ref = _firestore.collection(CollectionNames.timeLogs).doc();
     await ref.set(
       TimeLogModel(
@@ -100,15 +101,18 @@ class TimeBudgetRepository {
     required TimeLogModel log,
     required String actorRole,
   }) async {
-    if (actorRole != 'team_lead' && actorRole != 'admin') {
-      throw StateError(
-        'Çalışma süresi yalnızca takım lideri veya admin tarafından onaylanabilir.',
-      );
-    }
     final actorId = _auth.currentUser?.uid;
     if (actorId == null) throw StateError('Oturum açmanız gerekiyor.');
-    if (actorId == log.userId) {
-      throw StateError('Kullanıcı kendi girdiği çalışma süresini onaylayamaz.');
+    if (!BudgetRules.canApproveTimeLog(
+      actorRole: actorRole,
+      actorId: actorId,
+      logUserId: log.userId,
+    )) {
+      throw StateError(
+        actorId == log.userId
+            ? 'Kullanıcı kendi girdiği çalışma süresini onaylayamaz.'
+            : 'Çalışma süresi yalnızca takım lideri veya admin tarafından onaylanabilir.',
+      );
     }
 
     final draftInvoiceQuery = await _firestore
@@ -152,7 +156,7 @@ class TimeBudgetRepository {
           (projectSnapshot.data()?['spentBudget'] as num?)?.toDouble() ?? 0.0;
       final totalBudget =
           (projectSnapshot.data()?['totalBudget'] as num?)?.toDouble() ?? 0.0;
-      final newSpent = oldSpent + cost;
+      final newSpent = BudgetRules.calculateSpentBudget(oldSpent, cost);
 
       transaction.update(logRef, {'approvalStatus': 'approved'});
       transaction.update(projectRef, {'spentBudget': newSpent});
@@ -175,9 +179,11 @@ class TimeBudgetRepository {
         });
       }
 
-      if (oldSpent < totalBudget * 0.80 &&
-          newSpent >= totalBudget * 0.80 &&
-          totalBudget > 0) {
+      if (BudgetRules.crossed80Percent(
+        previousSpent: oldSpent,
+        newSpent: newSpent,
+        totalBudget: totalBudget,
+      )) {
         final leadId = projectSnapshot.data()?['leadId'] as String? ?? '';
         final recipients = <String>{leadId};
         for (final admin in admins.docs) {

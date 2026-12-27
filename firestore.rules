@@ -117,7 +117,8 @@ service cloud.firestore {
       allow create: if isActive()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.approvalStatus == 'pending';
-      allow update: if isManager();
+      allow update: if isManager()
+        && resource.data.userId != request.auth.uid;
       allow delete: if isAdmin();
     }
 

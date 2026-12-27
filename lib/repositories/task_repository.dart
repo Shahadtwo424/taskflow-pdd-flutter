@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/constants/collection_names.dart';
+import '../core/rules/task_workflow_rules.dart';
 import '../models/subtask_model.dart';
 import '../models/task_comment_model.dart';
 import '../models/task_dependency_model.dart';
@@ -159,7 +160,7 @@ class TaskRepository {
     }
     if (status == 'rejected') {
       final reason = rejectionReason?.trim() ?? '';
-      if (reason.isEmpty) {
+      if (!TaskWorkflowRules.hasValidRejectionReason(reason)) {
         throw ArgumentError('Görev reddedilirken red sebebi zorunludur.');
       }
       await _firestore

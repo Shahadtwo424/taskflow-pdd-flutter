@@ -8,10 +8,10 @@ import '../models/user_model.dart';
 import '../repositories/auth_repository.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({AuthRepository? repository})
-    : _repository = repository ?? AuthRepository();
+  AuthProvider({this._repository, UserModel? initialUser})
+    : _user = initialUser;
 
-  final AuthRepository _repository;
+  AuthRepository? _repository;
   bool _isLoading = false;
   String? _errorMessage;
   UserModel? _user;
@@ -27,7 +27,8 @@ class AuthProvider extends ChangeNotifier {
   bool get isMember => _user?.role == 'member';
   bool get canManageProjects => isAdmin || isTeamLead;
 
-  Stream<List<UserModel>> watchUsers() => _repository.watchUsers();
+  Stream<List<UserModel>> watchUsers() =>
+      _repository?.watchUsers() ?? const Stream.empty();
 
   List<UserModel> filterUsers(List<UserModel> users) {
     final query = _userSearch.trim().toLowerCase();
@@ -58,9 +59,9 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _user = await _repository.getUser(firebaseUser.uid);
+      _user = await _requireRepository().getUser(firebaseUser.uid);
       if (_user == null || !_user!.isActive) {
-        await _repository.logout();
+        await _requireRepository().logout();
         _user = null;
         _errorMessage = 'Hesabınız pasif durumdadır';
         return false;
@@ -80,7 +81,7 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _user = await _repository.login(email, password);
+      _user = await _requireRepository().login(email, password);
       return true;
     } catch (error) {
       _errorMessage = ErrorHandler.from(error);
@@ -100,7 +101,7 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _user = await _repository.register(
+      _user = await _requireRepository().register(
         fullName: fullName,
         email: email,
         password: password,
@@ -120,7 +121,7 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      await _repository.resetPassword(email);
+      await _requireRepository().resetPassword(email);
       return true;
     } catch (error) {
       _errorMessage = ErrorHandler.from(error);
@@ -132,7 +133,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _repository.logout();
+    await _requireRepository().logout();
     _user = null;
     notifyListeners();
   }
@@ -142,8 +143,8 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _repository.updateProfile(_user!.uid, fullName);
-      _user = await _repository.getUser(_user!.uid);
+      await _requireRepository().updateProfile(_user!.uid, fullName);
+      _user = await _requireRepository().getUser(_user!.uid);
       return true;
     } catch (error) {
       _errorMessage = ErrorHandler.from(error);
@@ -164,7 +165,7 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _repository.updateUserByAdmin(
+      await _requireRepository().updateUserByAdmin(
         previous,
         role: role,
         hourlyRate: hourlyRate,
@@ -199,7 +200,7 @@ class AuthProvider extends ChangeNotifier {
         status: 'open',
         createdAt: DateTime.now(),
       );
-      await _repository.createSupportTicket(ticket);
+      await _requireRepository().createSupportTicket(ticket);
       return true;
     } catch (error) {
       _errorMessage = ErrorHandler.from(error);
@@ -208,5 +209,9 @@ class AuthProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  AuthRepository _requireRepository() {
+    return _repository ??= AuthRepository();
   }
 }

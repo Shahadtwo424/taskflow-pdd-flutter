@@ -149,8 +149,7 @@ class TaskDetailScreen extends StatelessWidget {
                   },
                   child: const Text('İşlemeye Başla'),
                 ),
-              if (isAssignee &&
-                  (task.status == 'in_progress' || task.status == 'rejected'))
+              if (isAssignee && task.status == 'in_progress')
                 ElevatedButton(
                   onPressed: () async {
                     final success = await provider.setTaskStatus(
@@ -172,6 +171,30 @@ class TaskDetailScreen extends StatelessWidget {
                   },
                   child: const Text('Tamamlandı - İncelemeye Gönder'),
                 ),
+              if (isAssignee && task.status == 'rejected') ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () async {
+                    final success = await provider.setTaskStatus(
+                      task: task,
+                      status: 'in_progress',
+                    );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            success
+                                ? 'Reddedilen görev düzeltilmek üzere tekrar başlatıldı.'
+                                : provider.errorMessage ??
+                                      'Görev tekrar başlatılamadı.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Görevi Düzenlemek İçin Tekrar Başlat'),
+                ),
+              ],
               if (auth.canManageProjects && task.status == 'under_review') ...[
                 ElevatedButton(
                   onPressed: () async {
