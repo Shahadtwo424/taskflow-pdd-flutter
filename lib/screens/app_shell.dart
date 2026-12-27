@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'dashboard_screen.dart';
 import 'profile_settings_screen.dart';
 import 'projects_list_screen.dart';
+import 'notifications_screen.dart';
+import 'tasks_list_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -19,16 +21,8 @@ class _AppShellState extends State<AppShell> {
     final screens = <Widget>[
       const DashboardScreen(),
       const ProjectsListScreen(),
-      const _TaskFlowEmptyScreen(
-        title: 'Görevlerim',
-        message: 'Görev modülü henüz aktif değildir.',
-        icon: Icons.task_alt_outlined,
-      ),
-      const _TaskFlowEmptyScreen(
-        title: 'Bildirimler',
-        message: 'Henüz bildirim bulunmuyor.',
-        icon: Icons.notifications_none_outlined,
-      ),
+      const TasksListScreen(),
+      const NotificationsScreen(),
       const ProfileSettingsScreen(),
     ];
     return Scaffold(
@@ -61,35 +55,6 @@ class _AppShellState extends State<AppShell> {
             label: 'Profil',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TaskFlowEmptyScreen extends StatelessWidget {
-  const _TaskFlowEmptyScreen({
-    required this.title,
-    required this.message,
-    required this.icon,
-  });
-
-  final String title;
-  final String message;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56),
-            const SizedBox(height: 16),
-            Text(message),
-          ],
-        ),
       ),
     );
   }

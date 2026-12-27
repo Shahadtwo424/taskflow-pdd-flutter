@@ -9,6 +9,9 @@ import '../widgets/error_state_widget.dart';
 import '../widgets/loading_widget.dart';
 import 'create_edit_project_screen.dart';
 import 'milestones_screen.dart';
+import 'tasks_list_screen.dart';
+import 'time_logs_screen.dart';
+import 'invoices_budget_screen.dart';
 
 class ProjectDetailScreen extends StatelessWidget {
   const ProjectDetailScreen({super.key, required this.projectId});
@@ -230,6 +233,50 @@ class ProjectDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.task_alt_outlined),
+                  title: const Text('Görevler'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          TasksListScreen(projectId: project.projectId),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: const Text('Çalışma süreleri'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          TimeLogsScreen(projectId: project.projectId),
+                    ),
+                  ),
+                ),
+              ),
+              if (auth.canManageProjects) ...[
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.account_balance_wallet_outlined),
+                    title: const Text('Bütçe ve faturalar'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            InvoicesBudgetScreen(projectId: project.projectId),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           );
         },
