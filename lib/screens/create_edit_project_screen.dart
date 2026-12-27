@@ -148,7 +148,7 @@ class _CreateEditProjectScreenState extends State<CreateEditProjectScreen> {
             });
           }
           return StreamBuilder(
-            stream: projectProvider.watchCategories(_workspaceId),
+            stream: projectProvider.watchCategories(null),
             builder: (context, categorySnapshot) {
               final categories = categorySnapshot.data ?? [];
               if (categories.isNotEmpty && _categoryId.isEmpty) {
