@@ -30,3 +30,4 @@ class CategoryModel {
     'colorCode': colorCode,
   };
 }
+
