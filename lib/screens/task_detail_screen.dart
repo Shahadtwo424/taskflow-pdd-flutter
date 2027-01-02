@@ -315,29 +315,45 @@ class TaskDetailScreen extends StatelessWidget {
     TaskModel task,
   ) async {
     final controller = TextEditingController();
+    String? errorText;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Görevi Reddet'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'Red sebebi'),
-          minLines: 2,
-          maxLines: 5,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isEmpty) return;
-              Navigator.of(context).pop(true);
+      builder: (_) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Görevi Reddet'),
+          content: TextField(
+            controller: controller,
+            onChanged: (_) {
+              if (errorText != null) {
+                setDialogState(() => errorText = null);
+              }
             },
-            child: const Text('Reddet'),
+            decoration: InputDecoration(
+              labelText: 'Red sebebi',
+              errorText: errorText,
+            ),
+            minLines: 2,
+            maxLines: 5,
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Vazgeç'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (controller.text.trim().isEmpty) {
+                  setDialogState(() {
+                    errorText = 'Lütfen red sebebini giriniz.';
+                  });
+                  return;
+                }
+                Navigator.of(dialogContext).pop(true);
+              },
+              child: const Text('Reddet'),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed == true) {
